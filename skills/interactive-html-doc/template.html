@@ -1,6 +1,26 @@
 <title>Sample Review</title>
 <link rel="stylesheet" id="doc-css" href="https://cdn.jsdelivr.net/npm/mojo-skills@1/skills/interactive-html-doc/doc.css">
 
+<style>
+/* page styles for the sample diagram (keep page-specific rules here, on the :root tokens) */
+#order-flow .trace{padding:8px 16px 0}
+#order-flow .edge{fill:none;stroke:var(--muted);stroke-width:1.6;marker-end:url(#order-flow-arrow)}
+#order-flow .edge.dash{stroke-dasharray:4 3}
+#order-flow .elabels text{font:11px var(--mono);fill:var(--muted);paint-order:stroke;stroke:var(--surface);stroke-width:5px}
+#order-flow .node{cursor:pointer}
+#order-flow .node rect,#order-flow .node path,#order-flow .node ellipse{fill:var(--accent-s);stroke:var(--accent);stroke-width:1.5}
+#order-flow .node .inner{fill:none}
+#order-flow .node text{font:600 15px var(--body);fill:var(--fg)}
+#order-flow .node:hover rect,#order-flow .node:focus-visible rect{stroke-width:3}
+#order-flow .node:focus-visible{outline:none}
+#order-flow.tracing [data-flow]:not(.on){opacity:.2}
+#order-flow .lg-box{fill:var(--accent-s);stroke:var(--accent);stroke-width:1.2}
+#order-flow .lg-line{fill:none;stroke:var(--muted);stroke-width:1.6}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(360px,100%);background:var(--surface);border-left:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:10px}
+.drawer textarea{font:inherit;font-size:.9rem;min-height:120px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.drawer .x{align-self:flex-end}
+</style>
+
 <main>
 <header style="display:flex;flex-direction:column;gap:14px">
   <span class="eyebrow">Sample · updated today</span>
@@ -17,11 +37,124 @@
     <div class="card" data-collapse="s2"><h3>Second</h3><p>Body two, longer text here.</p><p>More.</p></div>
   </div>
 </section>
+<section id="decision" data-nav="Decision">
+  <span class="eyebrow">Decision dashboard · sample data</span>
+  <h2>Ship Checkout v2 to 100%?</h2>
+  <p><strong>Hold at 25%.</strong> Only p95 latency misses its target, and only in EU-West.</p>
+  <div class="dash">
+    <div class="kpis">
+    <div class="kpi">
+      <div class="kl"><span>Conversion</span><span class="status ok"><span aria-hidden="true">✓</span> On target</span></div>
+      <div class="kv"><span class="kn">3.42%</span><svg class="spark" viewBox="0 0 72 22" aria-hidden="true"><polyline points="2,5.6 13.3,5.2 24.7,5.2 36,4.9 47.3,5 58.7,4.7 70,4.6"/><circle cx="70" cy="4.6" r="2.5"/></svg></div>
+      <div class="km"><span>Target ≥ 3.20%</span><span class="delta good"><span aria-hidden="true">▲</span> 0.18 pt vs v1</span></div>
+      <span class="vh">7-day trend: rising</span>
+    </div>
+    <div class="kpi">
+      <div class="kl"><span>p95 latency</span><span class="status bad"><span aria-hidden="true">✕</span> Off target</span></div>
+      <div class="kv"><span class="kn">612 ms</span><svg class="spark" viewBox="0 0 72 22" aria-hidden="true"><polyline points="2,5.9 13.3,5.8 24.7,5.6 36,4.4 47.3,4.3 58.7,4.2 70,4.3"/><circle cx="70" cy="4.3" r="2.5"/></svg></div>
+      <div class="km"><span>Target ≤ 500 ms</span><span class="delta bad"><span aria-hidden="true">▲</span> 80 ms vs v1</span></div>
+      <span class="vh">7-day trend: rising</span>
+    </div>
+    <div class="kpi">
+      <div class="kl"><span>Error rate</span><span class="status ok"><span aria-hidden="true">✓</span> On target</span></div>
+      <div class="kv"><span class="kn">0.21%</span><svg class="spark" viewBox="0 0 72 22" aria-hidden="true"><polyline points="2,8.3 13.3,8.8 24.7,9.2 36,10.1 47.3,9.7 58.7,10.6 70,10.6"/><circle cx="70" cy="10.6" r="2.5"/></svg></div>
+      <div class="km"><span>Target ≤ 0.30%</span><span class="delta good"><span aria-hidden="true">▼</span> 0.04 pt vs v1</span></div>
+      <span class="vh">7-day trend: falling</span>
+    </div>
+    <div class="kpi">
+      <div class="kl"><span>Support tickets / day</span><span class="status warn"><span aria-hidden="true">!</span> Watch</span></div>
+      <div class="kv"><span class="kn">38</span><svg class="spark" viewBox="0 0 72 22" aria-hidden="true"><polyline points="2,8 13.3,7.6 24.7,6.8 36,6 47.3,6.4 58.7,5.2 70,4.8"/><circle cx="70" cy="4.8" r="2.5"/></svg></div>
+      <div class="km"><span>Target ≤ 40</span><span class="delta warnd"><span aria-hidden="true">▲</span> 5 vs v1</span></div>
+      <span class="vh">7-day trend: rising</span>
+    </div>
+    </div>
+    <figure class="chart primary">
+      <div class="ch"><h3>p95 latency by region, last 24 h</h3><span class="src" data-src="sample"><span aria-hidden="true">◇</span> Sample</span></div>
+      <p class="takeaway">Only EU-West is over the 500 ms target; the other four regions are under it.</p>
+      <div class="lgd"><span><i class="sw s1"></i>v2</span><span><i class="sw s2"></i>v1</span><span><i class="sw tg"></i>Target</span></div>
+      <svg viewBox="0 0 640 224" role="img" aria-labelledby="lat-region-title lat-region-desc" data-tipnav><title id="lat-region-title">p95 latency by region, v2 and v1</title><desc id="lat-region-desc">Horizontal bars per region; EU-West v2 is 940 ms, every other bar is under 500 ms.</desc><line class="grid" data-tick="0" x1="92" x2="92" y1="22" y2="202"/><text class="tick" x="92" y="218" text-anchor="middle">0</text><line class="grid" data-tick="250" x1="225" x2="225" y1="22" y2="202"/><text class="tick" x="225" y="218" text-anchor="middle">250</text><line class="grid" data-tick="500" x1="358" x2="358" y1="22" y2="202"/><text class="tick" x="358" y="218" text-anchor="middle">500</text><line class="grid" data-tick="750" x1="491" x2="491" y1="22" y2="202"/><text class="tick" x="491" y="218" text-anchor="middle">750</text><line class="grid" data-tick="1000" x1="624" x2="624" y1="22" y2="202"/><text class="tick" x="624" y="218" text-anchor="middle">1000</text><text class="cat" x="84" y="44" text-anchor="end">US-East</text><path class="s1" data-value="468" data-tip="US-East · v2: 468 ms" d="M92 26h245a4 4 0 0 1 4 4v5a4 4 0 0 1 -4 4h-245z"/><path class="s2" data-value="430" data-tip="US-East · v1: 430 ms" d="M92 41h224.8a4 4 0 0 1 4 4v5a4 4 0 0 1 -4 4h-224.8z"/><text class="cat" x="84" y="80" text-anchor="end">US-West</text><path class="s1" data-value="455" data-tip="US-West · v2: 455 ms" d="M92 62h238.1a4 4 0 0 1 4 4v5a4 4 0 0 1 -4 4h-238.1z"/><path class="s2" data-value="420" data-tip="US-West · v1: 420 ms" d="M92 77h219.4a4 4 0 0 1 4 4v5a4 4 0 0 1 -4 4h-219.4z"/><text class="cat" x="84" y="116" text-anchor="end">EU-West</text><path class="s1" data-value="940" data-tip="EU-West · v2: 940 ms" d="M92 98h496.1a4 4 0 0 1 4 4v5a4 4 0 0 1 -4 4h-496.1z"/><text class="val" x="598.1" y="108">940 ms</text><path class="s2" data-value="520" data-tip="EU-West · v1: 520 ms" d="M92 113h272.6a4 4 0 0 1 4 4v5a4 4 0 0 1 -4 4h-272.6z"/><text class="cat" x="84" y="152" text-anchor="end">AP-South</text><path class="s1" data-value="492" data-tip="AP-South · v2: 492 ms" d="M92 134h257.7a4 4 0 0 1 4 4v5a4 4 0 0 1 -4 4h-257.7z"/><path class="s2" data-value="470" data-tip="AP-South · v1: 470 ms" d="M92 149h246a4 4 0 0 1 4 4v5a4 4 0 0 1 -4 4h-246z"/><text class="cat" x="84" y="188" text-anchor="end">SA-East</text><path class="s1" data-value="488" data-tip="SA-East · v2: 488 ms" d="M92 170h255.6a4 4 0 0 1 4 4v5a4 4 0 0 1 -4 4h-255.6z"/><path class="s2" data-value="450" data-tip="SA-East · v1: 450 ms" d="M92 185h235.4a4 4 0 0 1 4 4v5a4 4 0 0 1 -4 4h-235.4z"/><line class="axis" x1="92" x2="92" y1="22" y2="202"/><line class="target" data-value="500" x1="358" x2="358" y1="16" y2="202"/><text class="tick" x="362" y="12">Target 500 ms</text></svg><table class="vh"><caption>p95 latency by region, v2 and v1</caption><thead><tr><th scope="col"></th><th scope="col">v2</th><th scope="col">v1</th></tr></thead><tbody><tr><th scope="row">US-East</th><td>468 ms</td><td>430 ms</td></tr><tr><th scope="row">US-West</th><td>455 ms</td><td>420 ms</td></tr><tr><th scope="row">EU-West</th><td>940 ms</td><td>520 ms</td></tr><tr><th scope="row">AP-South</th><td>492 ms</td><td>470 ms</td></tr><tr><th scope="row">SA-East</th><td>488 ms</td><td>450 ms</td></tr></tbody></table>
+    </figure>
+    <figure class="chart">
+      <div class="ch"><h3>EU-West p95, v2, by day</h3><span class="src" data-src="sample"><span aria-hidden="true">◇</span> Sample</span></div>
+      <p class="takeaway">Doubled on 17 Nov, with the cache change.</p>
+      <svg viewBox="0 0 320 150" role="img" aria-labelledby="euw-day-title euw-day-desc" data-tipnav><title id="euw-day-title">EU-West p95 latency for v2 by day</title><desc id="euw-day-desc">Line from 9 to 22 Nov: about 480 ms until 16 Nov, then about 930 ms.</desc><line class="grid" data-tick="0" x1="40" x2="308" y1="128" y2="128"/><text class="tick" x="34" y="132" text-anchor="end">0</text><line class="grid" data-tick="500" x1="40" x2="308" y1="69" y2="69"/><text class="tick" x="34" y="73" text-anchor="end">500</text><line class="grid" data-tick="1000" x1="40" x2="308" y1="10" y2="10"/><text class="tick" x="34" y="14" text-anchor="end">1000</text><text class="tick" x="40" y="144" text-anchor="start">9 Nov</text><text class="tick" x="163.7" y="144" text-anchor="middle">15 Nov</text><text class="tick" x="308" y="144" text-anchor="end">22 Nov</text><line class="target" data-value="500" x1="40" x2="308" y1="69" y2="69"/><text class="tick" x="308" y="83" text-anchor="end">Target 500 ms</text><polyline class="s1line" points="40,72.5 60.6,71.1 81.2,71.8 101.8,70.2 122.5,70.8 143.1,71.5 163.7,70.4 184.3,69.6 204.9,21.2 225.5,18.3 246.2,16.1 266.8,17.7 287.4,16.8 308,17.1"/><circle class="hit" data-value="470" data-tip="9 Nov: 470 ms" cx="40" cy="72.5" r="9"/><circle class="hit" data-value="482" data-tip="10 Nov: 482 ms" cx="60.6" cy="71.1" r="9"/><circle class="hit" data-value="476" data-tip="11 Nov: 476 ms" cx="81.2" cy="71.8" r="9"/><circle class="hit" data-value="490" data-tip="12 Nov: 490 ms" cx="101.8" cy="70.2" r="9"/><circle class="hit" data-value="485" data-tip="13 Nov: 485 ms" cx="122.5" cy="70.8" r="9"/><circle class="hit" data-value="479" data-tip="14 Nov: 479 ms" cx="143.1" cy="71.5" r="9"/><circle class="hit" data-value="488" data-tip="15 Nov: 488 ms" cx="163.7" cy="70.4" r="9"/><circle class="hit" data-value="495" data-tip="16 Nov: 495 ms" cx="184.3" cy="69.6" r="9"/><circle class="hit" data-value="905" data-tip="17 Nov: 905 ms" cx="204.9" cy="21.2" r="9"/><circle class="hit" data-value="930" data-tip="18 Nov: 930 ms" cx="225.5" cy="18.3" r="9"/><circle class="hit" data-value="948" data-tip="19 Nov: 948 ms" cx="246.2" cy="16.1" r="9"/><circle class="hit" data-value="935" data-tip="20 Nov: 935 ms" cx="266.8" cy="17.7" r="9"/><circle class="hit" data-value="942" data-tip="21 Nov: 942 ms" cx="287.4" cy="16.8" r="9"/><circle class="hit" data-value="940" data-tip="22 Nov: 940 ms" cx="308" cy="17.1" r="9"/><circle class="s1dot" cx="308" cy="17.1" r="4"/></svg><table class="vh"><caption>EU-West p95 latency for v2 by day</caption><thead><tr><th scope="col">Day</th><th scope="col">p95</th></tr></thead><tbody><tr><th scope="row">9 Nov</th><td>470 ms</td></tr><tr><th scope="row">10 Nov</th><td>482 ms</td></tr><tr><th scope="row">11 Nov</th><td>476 ms</td></tr><tr><th scope="row">12 Nov</th><td>490 ms</td></tr><tr><th scope="row">13 Nov</th><td>485 ms</td></tr><tr><th scope="row">14 Nov</th><td>479 ms</td></tr><tr><th scope="row">15 Nov</th><td>488 ms</td></tr><tr><th scope="row">16 Nov</th><td>495 ms</td></tr><tr><th scope="row">17 Nov</th><td>905 ms</td></tr><tr><th scope="row">18 Nov</th><td>930 ms</td></tr><tr><th scope="row">19 Nov</th><td>948 ms</td></tr><tr><th scope="row">20 Nov</th><td>935 ms</td></tr><tr><th scope="row">21 Nov</th><td>942 ms</td></tr><tr><th scope="row">22 Nov</th><td>940 ms</td></tr></tbody></table>
+    </figure>
+    <figure class="chart">
+      <div class="ch"><h3>Conversion by device</h3><span class="src" data-src="sample"><span aria-hidden="true">◇</span> Sample</span></div>
+      <p class="takeaway">v2 beats v1 on every device.</p>
+      <div class="lgd"><span><i class="sw s1"></i>v2</span><span><i class="sw s2"></i>v1</span></div>
+      <svg viewBox="0 0 320 130" role="img" aria-labelledby="conv-device-title conv-device-desc" data-tipnav><title id="conv-device-title">Conversion by device, v2 and v1</title><desc id="conv-device-desc">Horizontal bars per device; v2 is higher than v1 on desktop, mobile and tablet.</desc><line class="grid" data-tick="0" x1="92" x2="92" y1="8" y2="108"/><text class="tick" x="92" y="124" text-anchor="middle">0</text><line class="grid" data-tick="1" x1="145" x2="145" y1="8" y2="108"/><text class="tick" x="145" y="124" text-anchor="middle">1</text><line class="grid" data-tick="2" x1="198" x2="198" y1="8" y2="108"/><text class="tick" x="198" y="124" text-anchor="middle">2</text><line class="grid" data-tick="3" x1="251" x2="251" y1="8" y2="108"/><text class="tick" x="251" y="124" text-anchor="middle">3</text><line class="grid" data-tick="4" x1="304" x2="304" y1="8" y2="108"/><text class="tick" x="304" y="124" text-anchor="middle">4</text><text class="cat" x="84" y="28.7" text-anchor="end">Desktop</text><path class="s1" data-value="3.9" data-tip="Desktop · v2: 3.9%" d="M92 12h202.7a4 4 0 0 1 4 4v3.7a4 4 0 0 1 -4 4h-202.7z"/><path class="s2" data-value="3.7" data-tip="Desktop · v1: 3.7%" d="M92 25.7h192.1a4 4 0 0 1 4 4v3.7a4 4 0 0 1 -4 4h-192.1z"/><text class="cat" x="84" y="62" text-anchor="end">Mobile</text><path class="s1" data-value="3.1" data-tip="Mobile · v2: 3.1%" d="M92 45.3h160.3a4 4 0 0 1 4 4v3.7a4 4 0 0 1 -4 4h-160.3z"/><path class="s2" data-value="2.9" data-tip="Mobile · v1: 2.9%" d="M92 59h149.7a4 4 0 0 1 4 4v3.7a4 4 0 0 1 -4 4h-149.7z"/><text class="cat" x="84" y="95.3" text-anchor="end">Tablet</text><path class="s1" data-value="3.3" data-tip="Tablet · v2: 3.3%" d="M92 78.7h170.9a4 4 0 0 1 4 4v3.7a4 4 0 0 1 -4 4h-170.9z"/><path class="s2" data-value="3.2" data-tip="Tablet · v1: 3.2%" d="M92 92.3h165.6a4 4 0 0 1 4 4v3.7a4 4 0 0 1 -4 4h-165.6z"/><line class="axis" x1="92" x2="92" y1="8" y2="108"/></svg><table class="vh"><caption>Conversion by device, v2 and v1</caption><thead><tr><th scope="col"></th><th scope="col">v2</th><th scope="col">v1</th></tr></thead><tbody><tr><th scope="row">Desktop</th><td>3.9%</td><td>3.7%</td></tr><tr><th scope="row">Mobile</th><td>3.1%</td><td>2.9%</td></tr><tr><th scope="row">Tablet</th><td>3.3%</td><td>3.2%</td></tr></tbody></table>
+    </figure>
+    <div class="dtable">
+      <header><h3>Open issues for v2</h3><span class="src" data-src="sample"><span aria-hidden="true">◇</span> Sample</span></header>
+      <div class="tscroll"><table data-rows="5">
+        <thead><tr><th scope="col">Issue</th><th scope="col">Area</th><th scope="col">Owner</th><th scope="col">Status</th><th scope="col" class="num">Age</th></tr></thead>
+        <tbody>
+          <tr><td>EU-West p95 over 500 ms since the cache change</td><td>Latency</td><td>Platform</td><td><span class="status bad"><span aria-hidden="true">✕</span> Blocking</span></td><td class="num">6 d</td></tr>
+          <tr><td>Saved cards fail on one bank in SA-East</td><td>Payments</td><td>Payments</td><td><span class="status warn"><span aria-hidden="true">!</span> In progress</span></td><td class="num">4 d</td></tr>
+          <tr><td>Address autocomplete slow on tablets</td><td>Latency</td><td>Web</td><td><span class="status warn"><span aria-hidden="true">!</span> In progress</span></td><td class="num">3 d</td></tr>
+          <tr><td>Promo codes not applied after edit</td><td>Pricing</td><td>Web</td><td><span class="status ok"><span aria-hidden="true">✓</span> Fix ready</span></td><td class="num">2 d</td></tr>
+          <tr><td>Receipt email missing order number</td><td>Email</td><td>Messaging</td><td><span class="status ok"><span aria-hidden="true">✓</span> Fix ready</span></td><td class="num">1 d</td></tr>
+          <tr><td>Apple Pay button misaligned on iPad mini</td><td>UI</td><td>Web</td><td><span class="status ok"><span aria-hidden="true">✓</span> Fix ready</span></td><td class="num">1 d</td></tr>
+          <tr><td>Retry banner copy unclear</td><td>UI</td><td>Design</td><td><span class="status ok"><span aria-hidden="true">✓</span> Fix ready</span></td><td class="num">1 d</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
 <section id="detail" data-noun="tiers" data-nav="Details">
   <span class="eyebrow">End to end</span>
   <h2>Detailed findings</h2>
   <article class="card" data-collapse="t1"><header><h3>Front end</h3><span>tools</span></header><p>Finding.</p></article>
   <article class="card" data-collapse="t2"><header><h3>Back end</h3></header><p>Finding.</p></article>
+</section>
+<section id="flow" data-nav="Flow">
+  <span class="eyebrow">How an order moves</span>
+  <h2>Order flow</h2>
+  <figure class="dpanel" id="order-flow">
+    <figcaption class="dhead"><div><span class="eyebrow">Sample diagram</span><h3>Checkout to stored order</h3></div></figcaption>
+    <div class="trace"><button type="button" class="viewall" data-trace="checkout" aria-pressed="false">Trace checkout</button></div>
+    <div class="dstage">
+      <svg viewBox="0 0 960 300" role="group" aria-labelledby="order-flow-title order-flow-desc">
+        <title id="order-flow-title">Checkout to stored order</title>
+        <desc id="order-flow-desc">The browser calls the API, which queues the order; a worker writes it to the orders database, which the API also reads.</desc>
+        <defs><marker id="order-flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+        <g class="edges">
+          <path class="edge" data-flow="checkout" d="M190 132H246"/>
+          <path class="edge" data-flow="checkout" d="M400 132H456"/>
+          <path class="edge" data-flow="checkout" d="M610 132H666"/>
+          <path class="edge" data-flow="checkout" d="M745 164V234Q745 242 737 242H404"/>
+          <path class="edge dash" data-flow="read" d="M325 206V168"/>
+        </g>
+        <g class="elabels">
+          <text data-flow="checkout" x="218" y="122" text-anchor="middle">HTTPS</text>
+          <text data-flow="checkout" x="430" y="122" text-anchor="middle">enqueue</text>
+          <text data-flow="checkout" x="638" y="122" text-anchor="middle">job</text>
+          <text data-flow="checkout" x="572" y="232" text-anchor="middle">write</text>
+          <text data-flow="read" x="335" y="190">read</text>
+        </g>
+        <g class="node" data-node="browser" data-flow="checkout" tabindex="0" role="button" aria-label="Browser, open details" data-tip="Browser · the shopper's checkout page">
+          <rect x="40" y="100" width="150" height="64" rx="32"/><text x="115" y="137" text-anchor="middle">Browser</text></g>
+        <g class="node" data-node="api" data-flow="checkout" tabindex="0" role="button" aria-label="API, open details" data-tip="API · validates the cart, creates the order">
+          <rect x="250" y="100" width="150" height="64" rx="8"/><text x="325" y="137" text-anchor="middle">API</text></g>
+        <g class="node" data-node="queue" data-flow="checkout" tabindex="0" role="button" aria-label="Order queue, open details" data-tip="Order queue · buffers orders for the worker">
+          <rect x="460" y="100" width="150" height="64" rx="4"/><path class="inner" d="M472 112V152M480 112V152"/><text x="543" y="137" text-anchor="middle">Order queue</text></g>
+        <g class="node" data-node="worker" data-flow="checkout" tabindex="0" role="button" aria-label="Worker, open details" data-tip="Worker · charges the card, stores the order">
+          <rect x="670" y="100" width="150" height="64" rx="8"/><text x="745" y="137" text-anchor="middle">Worker</text></g>
+        <g class="node" data-node="db" data-flow="checkout" tabindex="0" role="button" aria-label="Orders database, open details" data-tip="Orders DB · one row per order">
+          <path d="M250 218a75 10 0 0 0 150 0v46a75 10 0 0 1 -150 0z"/><ellipse cx="325" cy="218" rx="75" ry="10"/><text x="325" y="252" text-anchor="middle">Orders DB</text></g>
+      </svg>
+    </div>
+    <div class="dlegend">
+      <span><svg width="22" height="12" aria-hidden="true"><rect x="1" y="1" width="20" height="10" rx="5" class="lg-box"/></svg>External</span>
+      <span><svg width="22" height="12" aria-hidden="true"><rect x="1" y="1" width="20" height="10" rx="2" class="lg-box"/></svg>Service</span>
+      <span><svg width="22" height="12" aria-hidden="true"><rect x="1" y="1" width="20" height="10" rx="1" class="lg-box"/><path d="M5 3V9M8 3V9" class="lg-line"/></svg>Queue</span>
+      <span><svg width="22" height="14" aria-hidden="true"><path d="M2 4a9 2.5 0 0 0 18 0v6a9 2.5 0 0 1 -18 0z" class="lg-box"/><ellipse cx="11" cy="4" rx="9" ry="2.5" class="lg-box"/></svg>Data store</span>
+      <span><svg width="26" height="8" aria-hidden="true"><path d="M1 4H25" class="lg-line"/></svg>Request</span>
+      <span><svg width="26" height="8" aria-hidden="true"><path d="M1 4H25" class="lg-line" stroke-dasharray="4 3"/></svg>Read</span>
+    </div>
+  </figure>
+  <p>Hover a box for a summary, select it for details and notes, or trace the checkout path. Expand works with all of them.</p>
 </section>
 <section id="table">
   <span class="eyebrow">Numbers</span>
@@ -29,5 +162,28 @@
   <p style="height:900px">Tall section with no cards.</p>
 </section>
 </main>
+
+<aside class="drawer dfloat" id="node-drawer" hidden aria-labelledby="node-drawer-title">
+  <button type="button" class="viewall x" data-close>Close</button>
+  <h3 id="node-drawer-title"></h3>
+  <p id="node-drawer-body"></p>
+  <label for="node-notes" class="eyebrow">Notes</label>
+  <textarea id="node-notes" placeholder="Notes for this box"></textarea>
+</aside>
+<script>
+/* Sample diagram behaviour (page-specific): select a box to open the drawer with notes; trace dims everything off the flow. */
+(function(){
+const fig=document.getElementById('order-flow'),dr=document.getElementById('node-drawer'),notes={};let cur=null;
+const open=n=>{if(cur)notes[cur]=dr.querySelector('textarea').value;cur=n.dataset.node;
+  dr.querySelector('h3').textContent=n.getAttribute('aria-label').replace(', open details','');
+  dr.querySelector('p').textContent=n.dataset.tip.split(' · ')[1];dr.querySelector('textarea').value=notes[cur]||'';dr.hidden=false;dr.querySelector('textarea').focus();};
+const close=()=>{if(cur)notes[cur]=dr.querySelector('textarea').value;dr.hidden=true;const n=fig.querySelector('[data-node="'+cur+'"]');if(n)n.focus();};
+fig.querySelectorAll('.node').forEach(n=>{n.addEventListener('click',()=>open(n));n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(n);}});});
+dr.querySelector('[data-close]').addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dr.hidden){e.preventDefault();close();}});
+fig.querySelector('[data-trace]').addEventListener('click',e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));
+  fig.classList.toggle('tracing',on);fig.querySelectorAll('[data-flow]').forEach(x=>x.classList.toggle('on',on&&x.dataset.flow===b.dataset.trace));});
+})();
+</script>
 
 <script id="doc-js" src="https://cdn.jsdelivr.net/npm/mojo-skills@1/skills/interactive-html-doc/doc.js"></script>

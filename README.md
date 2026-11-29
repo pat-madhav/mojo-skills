@@ -5,7 +5,7 @@ Agent skills by Pat Madhavaram ("Mojo"). They are tool-neutral: each skill is a 
 | Skill | What it does |
 |---|---|
 | [review-pane](skills/review-pane/SKILL.md) | A floating review overlay for HTML prototypes. The reviewer steps through the asks, approves ✓ or rejects ✕ each change with a note, and saves a copy with the marks. The skill also holds the routine for running review rounds from that saved copy. |
-| [interactive-html-doc](skills/interactive-html-doc/SKILL.md) | Long-form HTML documents (reviews, reports, plans) with a sticky section bar, collapsible sections and cards, bulk toggles, and grouped flowcharts or timeline swimlanes. Pages start from `template.html`, which loads the shared `doc.css` and `doc.js`. |
+| [interactive-html-doc](skills/interactive-html-doc/SKILL.md) | Long-form HTML documents (reviews, reports, plans) with a sticky section bar, collapsible sections and cards, bulk toggles, and grouped flowcharts or timeline swimlanes in diagram panels that expand to full screen. An optional decision dashboard (KPI strip, primary chart, capped table) for pages that end in a decision. Pages start from `template.html`, which loads the shared `doc.css` and `doc.js`. |
 
 ## Install
 
@@ -80,7 +80,7 @@ The page also needs its asks and a place for the marks. See [the review-pane ski
 <link rel="stylesheet" id="doc-css" href="https://cdn.jsdelivr.net/npm/mojo-skills@1/skills/interactive-html-doc/doc.css">
 <script id="doc-js" src="https://cdn.jsdelivr.net/npm/mojo-skills@1/skills/interactive-html-doc/doc.js"></script>
 
-<!-- or stay on one release: change @1 to @1.3.0 -->
+<!-- or stay on one release: change @1 to @1.4.0 -->
 ```
 
 For a page that must work offline, the skill's offline-copy step inlines both files. See [the interactive-html-doc skill](skills/interactive-html-doc/SKILL.md).

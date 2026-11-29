@@ -1,6 +1,6 @@
 ---
 name: "interactive-html-doc"
-description: "Build a long-form HTML document (review, report, plan) with a sticky section bar, collapsible sections and cards, bulk toggles, and grouped flowcharts or timeline swimlanes."
+description: "Build a long-form HTML document (review, report, plan) with a sticky section bar, collapsible sections and cards, bulk toggles, grouped flowcharts or timeline swimlanes in expandable diagram panels, and an optional decision dashboard."
 ---
 
 # Interactive HTML document
@@ -10,6 +10,7 @@ Use this for any HTML document someone will read, navigate and come back to: arc
 - keeps a **sticky section bar** at the top that highlights the section being read;
 - lets **every major section, subheading group and card collapse**;
 - gives each section one **bulk toggle** that says exactly what it will do ("Collapse 5 tiers" / "Expand 5 tiers"), plus a page-wide "Expand all / Collapse all";
+- shows every diagram in a **panel at the content column's width** with an always-visible **Expand** button that opens it full screen;
 - remembers what was folded, works in light and dark mode, and fits a phone.
 
 ## Workflow
@@ -32,6 +33,11 @@ Use this for any HTML document someone will read, navigate and come back to: arc
 | `[data-collapse="unique-key"]` with a direct-child `h3`, `h4` or `header` | A collapsible card. The heading stays visible when folded. With a `header`, clicking anywhere on it toggles. Keys must be unique on the page (they are what is remembered). |
 | `.keep` on a direct child of a card | Also stays visible when folded (a title row, a status pill, a big number). |
 | `#toc > .links` (empty) and `#allTog` | The sticky bar and the page-wide toggle. Links are generated. |
+| `figure.dpanel` > `figcaption.dhead` (eyebrow + `h3`), `.dstage > svg[viewBox]`, `.dlegend` | A diagram panel. The script adds the Expand button to the head. Any controls (trace, filters) go between the head and the stage, inside the panel. |
+| `.dfloat` on a hover card, drawer or notes panel that lives outside the `.dpanel` | Sits above the expanded overlay and stays in its focus loop. |
+| `[data-tip="text"]` on any element | Shows the text in the shared hover card on pointer hover or keyboard focus. |
+| `svg[data-tipnav]` | Makes a chart one tab stop; arrow keys step through its `[data-tip]` marks. |
+| `table[data-rows="5"]` | Shows the first 5 body rows and adds a "View all N" button (in the `.dtable > header` when there is one). |
 
 A section gets a bulk toggle only when it holds two or more cards. Sections that are a single table or paragraph collapse at section level only.
 
@@ -45,7 +51,11 @@ A section gets a bulk toggle only when it holds two or more cards. Sections that
 - **Contrast contract** (adapted from diagram-design): text, including any accent or link colour used as text, clears 4.5:1 against the surface it actually sits on; large text (24 px+, or 18.7 px+ at 600+) 3:1; essential lines, arrows, borders and focus outlines 3:1 against the adjacent colour. Composite any translucent colour over its background before measuring, and measure text inside tinted boxes against the tint. Check both themes. A token used in several roles must pass each one.
 - **Brand step (optional, adapted from diagram-design).** Before the first document in a branded project, ask once whether to apply a brand: (a) website URL, (b) an installed design skill, (c) a local design-system folder, (d) pasted tokens, (e) keep the default, (f) a saved named profile. Map what you find onto the existing `:root` tokens (`--bg`, `--surface`, `--fg`, `--muted`, `--line`, `--accent`, plus the status tokens) for both themes, show the proposed token diff, and apply it only with approval; then offer to save it as a named profile. Brand constraints: one accent; if the brand ships many colours, pick three (background, text, accent) and derive the rest as muted variants; at most three type families; every derived value still meets the contrast contract.
   - Design note: diagram-design also says the page "paper" should be warm-neutral, never pure white, and defaults to Google-hosted fonts (Instrument Serif, Geist, Geist Mono). This template uses a cool grey `--bg`, a pure-white `--surface`, and system font stacks so the page stays self-contained. Kept as is; diagram-design's own `system` font mode is the compatible option.
-- **No horizontal page scroll** at 390 px. Wide tables and diagrams scroll inside their own container.
+- **No horizontal page scroll** at 390 px. Wide tables scroll inside their own container; diagrams follow the panel rule below.
+- **Diagram panel width rule.** Every diagram sits in a `.dpanel` at the width of the content column (never full-bleed, never inside a `.grid`). The drawing scales to fit that width, its height is capped at about 60vh, and the legend is a strip below the drawing. The top right of each panel holds an always-visible **Expand** button (icon + label, tinted with the accent so it reads as a primary control, not a hover-only control); `doc.js` adds it.
+  - Expand opens an immersive overlay: the panel fills the viewport with 24 px gutters, the page behind is dimmed and its scroll is locked, and the drawing scales to fit both width and height. The panel element itself moves, so hover cards, trace, drawers and notes keep working; give any of them that live outside the panel `.dfloat`.
+  - Close with the same button (now "Collapse"), Esc or a click on the dimmed page; focus returns to the button. A page handler that uses Esc first (closing a drawer) calls `preventDefault()`, and the overlay stays open until the next Esc.
+  - The panel glides between the two states (about 300 ms); under reduced motion it switches at once. On phones (640 px and narrower) Expand opens full screen and the drawing keeps its viewBox width with sideways scroll, so labels stay legible.
 - **Browser storage is only a convenience** (which items are folded). Wrap every read and write in try/catch; the page must work without it.
 - Respect `prefers-reduced-motion`.
 - **Static first** (adapted from diagram-design): every diagram and explainer shows its complete meaning with no script, in print and in any export; motion only presents what is already in the markup. Under reduced motion show the complete final frame and hide or disable playback controls.
@@ -56,10 +66,18 @@ A section gets a bulk toggle only when it holds two or more cards. Sections that
 
 - **Animated explainers:** cards with `data-scene` open an overlay that steps through an SVG scene (Back, Play/Pause, Next, step dots, captions). The overlay uses the `hidden` attribute, so keep the global `[hidden]{display:none!important}` rule, and guard every control handler for "no scene open".
   - Motion budget (adapted from diagram-design): at most 8 steps per scene and at most 2 items entering per step; step timing comes from one clock (about 160 ms fast, 480 ms per step, 720 ms hold, 8 s total at most), with no random or spring timing. Only a decorative loop (one token, cycle of 3 s or more) may repeat; anything that carries meaning finishes in its complete state. Never autoplay more than once, and never restart on scroll back into view.
-- **Interactive diagram:** an SVG built from a nodes/edges data model. Hover shows a short summary card. Click opens a non-modal side drawer with details, connections (clickable to jump), and per-node comparison rows (for example AWS, Azure and GCP). Add "trace a flow" buttons that dim everything outside the flow and animate dots along its edges, a release or phase filter, a legend, and zoom. Draw edges before nodes, route them so they don't cross boxes, and keep labels on a background stroke.
+- **Interactive diagram:** an SVG built from a nodes/edges data model, inside a `.dpanel`. Hover shows a short summary card. Click opens a non-modal side drawer with details, connections (clickable to jump), and per-node comparison rows (for example AWS, Azure and GCP). Add "trace a flow" buttons that dim everything outside the flow and animate dots along its edges, a release or phase filter, a legend, and zoom. Draw edges before nodes, route them so they don't cross boxes, and keep labels on a background stroke.
   - Follow the connector, geometry and legend rules below; the label gap rule applies whether a label sits on a background stroke or on an opaque mask rectangle.
   - Give the SVG a `<title>` (first child, before `<defs>`) and a one-sentence `<desc>` about the content, with IDs prefixed per diagram (`<slug>-title`, `<slug>-desc`, never bare `title`/`desc`), and make every clickable node keyboard-focusable with an accessible name.
   - Design note: diagram-design's accessible-SVG contract puts `role="img"` on every diagram `<svg>`. On this interactive module that would hide the focusable nodes from assistive technology (children of `role="img"` are treated as presentational), so keep `role="img"` for static figures only and use `role="group"` with `aria-labelledby` on interactive ones. Kept the interactive behaviour; this reasoning is mine, not diagram-design's.
+- **Decision dashboard:** use only when the reader must decide something from status (ship or hold, go or no-go, which option). Skip it for narrative reports. One per page, as its own section whose `<h2>` is the decision and whose first paragraph is the recommendation. Markup: `.dash` holding `.kpis > .kpi`, `figure.chart.primary`, up to two more `figure.chart`, and one `.dtable` (see the Decision section of `template.html`).
+  - **Order:** a KPI strip of 3–5 distinct measures, then one primary chart (the largest element), then at most two supporting charts, then one table capped at 5–7 rows with "View all" (`table[data-rows]`). At 1440 px, the KPI strip, the charts and the table fit on one screen below the bar.
+  - **KPI tile:** big number, label, a target or a delta (signed, against a named baseline), and a trend (a 7–12 point sparkline, with the trend in words in a `.vh` span). Each measure appears once; two tiles never show the same quantity.
+  - **Every chart:** a one-line takeaway (`.takeaway`, the conclusion, not the title restated), hover values on every mark (`[data-tip]`, and `data-tipnav` on the `svg`), a Real or Sample badge (`<span class="src" data-src="real|sample">`), and a visually hidden data table (`table.vh`) holding exactly the plotted values. Check the axes against the data: bars start at zero, ticks are even, every mark sits inside the axis range, and the target line sits at its value. Put `data-value` on marks and `data-tick` on gridlines so the release check can test this.
+  - **No figure repeats another's data.** If a KPI tile already says it, the charts show a breakdown or a cause, not the same series again.
+  - **Status is a token colour plus a label or icon, never colour alone** (`.status.ok|warn|bad` with a glyph and a word). Status colours are for status only, never for a data series; series use `--s1` and `--s2`.
+  - **No glow, shadows or gradients**, in CSS or SVG. Flat fills on `--surface`.
+  - Follow the dataviz rules when available (one axis per chart, legend for two or more series, text in text tokens, contrast in both themes).
 - **Notes panel per item:** a contenteditable rich-text editor (bold, italic, underline, lists with "- " / "1. " shortcuts and Tab indent, inline link input rather than `prompt()`), with an allowlist sanitizer on every save, paste and import. Add reviewed and open-question ticks, badges on noted items, a "show only noted" filter, and Export JSON/CSV plus Import JSON (merge, newer timestamp wins). On a published Artifact, store notes in the `db` capability so they persist and Claude can read them back, and offer exports through the `downloads` capability. In a standalone copy, fall back to localStorage and tell the reader to export.
 
 ## Figures: decide before you draw (adapted from diagram-design (https://github.com/cathrynlavery/diagram-design, MIT, v2.6))
@@ -147,8 +165,8 @@ Apply to every static or interactive diagram. These tighten the routing rules ab
 
 - **Arrow roles:** muted for ordinary flow, accent for the one headline path, a link colour for HTTP/API and external calls, dashed for optional, return, passive or async flow. Dashed paths follow the same routing, port and hop rules.
 - **Grid:** put box positions, sizes, gaps and padding on a 4 px grid (typical box sizes 80–320, gaps 20/24/32/40/48, padding 8/12/16, radius 4/6/8). Text sizes follow a role ramp, not the grid: title; box name in sans at weight 600; technical sublabel in mono; small uppercase tracked eyebrow; arrow label in mono. Scale the ramp up for slides (about 16 px names, 12 px sublabels and arrow labels).
-- **Legend:** a horizontal strip below the drawing with a hairline separator, never floating inside the diagram area; grow the drawing's height (about 60 px) to hold it. It covers every colour, shape, badge and line style used, and nothing extra.
-- **Wide figures on phones:** keep the SVG's `min-width` equal to its viewBox width inside its own `overflow-x:auto` wrapper (inside any `overflow:hidden` ancestor), so the drawing scrolls rather than shrinking its text; a grid or flex item holding it needs `min-width:0; max-width:100%`. In `@media print`, placed after the `svg` rule, release both so the figure scales to fit the page.
+- **Legend:** the panel's `.dlegend` strip below the drawing, with a hairline separator, never floating inside the diagram area. It covers every colour, shape, badge and line style used, and nothing extra. For a figure export, draw it into the SVG instead (grow the drawing's height by about 60 px).
+- **Size:** a diagram follows the panel width rule (content column width, scaled to fit, height capped at about 60vh, Expand for the full-screen view). Design the viewBox so labels are legible at the content column's width; on phones the expanded view keeps the viewBox width and scrolls sideways. In print, `doc.css` releases the height cap and hides the Expand button.
 - **Non-Latin labels:** extend the font stack on that text element (for example a Noto CJK face) instead of changing the theme; budget 1 em per full-width character; keep CJK at 12 px or more; keep printed labels (cabinet, port names) exactly as printed.
 - **Callouts:** at most two editorial asides per figure, in italic, placed outside the boxes.
 
@@ -196,11 +214,13 @@ function layoutLanes(lanes,cols,items,o){
 - Filters or other controls that open cards also refresh the bulk labels.
 - 390 px width: `scrollWidth == clientWidth`; screenshot it. Screenshot dark mode too.
 - Diagrams: no arrow crosses a box, every group and box shape and badge appears in the legend, and in swimlanes, items with the same start column share the same x in every lane and nothing overlaps inside a lane.
+- Diagram panels: the panel is as wide as the content column and the drawing at most 60vh tall; Expand is visible without hover at the top right; the overlay has 24 px gutters (full screen on phones, with sideways scroll), dims and locks the page, and scales the drawing to fit; hover cards, trace, drawers and notes work inside it; Collapse and Esc close it and return focus to the button; no animation under reduced motion.
+- Decision dashboard: 3–5 KPI tiles, one primary chart that is the largest element, at most two supporting charts, the table capped with View all; each chart has a takeaway, a Real/Sample badge, hover values and a hidden table matching its marks, and its marks sit on its axis; no glow or gradients; status text clears 4.5:1 on its tint; the section fits one 1440 px screen.
 - Look at the screenshots before publishing.
 - **Figure gate (adapted from diagram-design):**
   - Would a table or paragraph do the same job? Did the remove test cut anything? Is accent on two elements or fewer? Is every type in the legend, and nothing extra?
   - Each of the six connector rules holds: no diagonals, label gaps visible, no stacked lines, separate attach points, no transit behind non-endpoint boxes, no label mask under a later box.
-  - Each SVG has a filled `<title>` first and a `<desc>`, with IDs unique on the page; content stays inside the viewBox; `min-width` matches the viewBox inside a local scroller; print releases it.
+  - Each SVG has a filled `<title>` first and a `<desc>`, with IDs unique on the page; content stays inside the viewBox; it sits in a `.dpanel` with its legend strip below.
   - Text and essential lines meet the contrast contract in both themes, including text inside tinted boxes.
   - Tooling note: diagram-design's `verify-geometry.py` (repository script) checks label masks against later boxes in static SVG markup; script-built diagrams would need a rendered-DOM snapshot first (UNVERIFIED, not tested). Its packaged `self_check.py` fails on pages like this one by design (it allows only its own motion script), so use it only on standalone figure files.
 
@@ -234,14 +254,16 @@ When asked to convert, redraw or tidy a draw.io (`.drawio`), Mermaid (`.mmd`, `.
 
 | File | Holds |
 |---|---|
-| `doc.css` | Theme tokens (light and dark), layout, the sticky bar, and the collapse and bulk-toggle styles. |
-| `doc.js` | The sticky bar, active highlight, collapsible sections and cards, bulk toggles, and remembered fold state. It reads the markup contract above, so keep the `<script>` at the end of the body. |
+| `doc.css` | Theme tokens (light and dark, including chart series `--s1`, `--s2`), layout, the sticky bar, the collapse and bulk-toggle styles, diagram panels and the expanded overlay, the hover card, and the decision dashboard. |
+| `doc.js` | The sticky bar, active highlight, collapsible sections and cards, bulk toggles, remembered fold state, the Expand/Collapse overlay for diagram panels, hover values, and "View all" for capped tables. It reads the markup contract above, so keep the `<script>` at the end of the body. |
+
+The template also shows a sample diagram panel (with hover cards, trace, a drawer and notes, in a small page script) and a sample decision dashboard on fake data, badged Sample. Delete what the page doesn't need.
 
 Pick the address by how the page should follow releases:
 
 | Address | Loads |
 |---|---|
 | `…/npm/mojo-skills@1/skills/interactive-html-doc/doc.css` (and `doc.js`) | the latest 1.x release (default) |
-| `…/npm/mojo-skills@1.3.1/skills/interactive-html-doc/doc.css` (and `doc.js`) | exactly v1.3.1, never changes (only when a page must stay frozen) |
+| `…/npm/mojo-skills@1.4.0/skills/interactive-html-doc/doc.css` (and `doc.js`) | exactly v1.4.0, never changes (only when a page must stay frozen) |
 
 claude.ai artifact pages may load files only from npm CDNs, so use the jsDelivr address there. Page-specific styles go in a `<style>` after the `<link>`, using the `:root` tokens.
