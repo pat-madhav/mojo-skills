@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1
+
+- interactive-html-doc: SKILL.md no longer refers to internal drafts or reports; the diagram-design references point to its repository.
+- review-pane: no changes; rvx.js reports 1.3.1 because every file in the package shares one version.
+
 ## 1.3.0
 
 - New skill: interactive-html-doc. Long-form HTML documents (reviews, reports, plans) with a sticky section bar, collapsible sections and cards, bulk toggles, and grouped flowcharts or timeline swimlanes.
