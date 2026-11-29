@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0
+
+- New skill: interactive-html-doc. Long-form HTML documents (reviews, reports, plans) with a sticky section bar, collapsible sections and cards, bulk toggles, and grouped flowcharts or timeline swimlanes.
+  - Its CSS and script ship as `skills/interactive-html-doc/doc.css` and `doc.js`, loaded from jsDelivr by `template.html`. The skill also covers an offline copy that inlines both files.
+  - Design rules for clear section hierarchy and for emojis as signposts.
+  - The release check also loads the template in a headless browser (light, dark and 390px phone width).
+- review-pane: no changes; rvx.js reports 1.3.0 because every file in the package shares one version.
+
 ## review-pane 1.2.0
 
 - Drag anywhere: the summary pill now goes to within 6px of any screen edge, including over a sticky header. Only the top row and the pill have to stay on screen; the details card no longer limits where the pane can go.

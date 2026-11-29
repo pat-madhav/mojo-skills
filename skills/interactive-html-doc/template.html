@@ -1,0 +1,33 @@
+<title>Sample Review</title>
+<link rel="stylesheet" id="doc-css" href="https://cdn.jsdelivr.net/npm/mojo-skills@1/skills/interactive-html-doc/doc.css">
+
+<main>
+<header style="display:flex;flex-direction:column;gap:14px">
+  <span class="eyebrow">Sample · updated today</span>
+  <h1>Sample review</h1>
+  <p>Intro paragraph.</p>
+</header>
+<nav class="toc" id="toc" aria-label="Sections"><div class="links"></div><div class="tt"><button type="button" class="bulk" id="allTog"></button></div></nav>
+
+<section id="summary" data-noun="tiles">
+  <span class="eyebrow">At a glance</span>
+  <h2>Summary</h2>
+  <div class="grid">
+    <div class="card" data-collapse="s1"><h3>First</h3><p>Body one.</p></div>
+    <div class="card" data-collapse="s2"><h3>Second</h3><p>Body two, longer text here.</p><p>More.</p></div>
+  </div>
+</section>
+<section id="detail" data-noun="tiers" data-nav="Details">
+  <span class="eyebrow">End to end</span>
+  <h2>Detailed findings</h2>
+  <article class="card" data-collapse="t1"><header><h3>Front end</h3><span>tools</span></header><p>Finding.</p></article>
+  <article class="card" data-collapse="t2"><header><h3>Back end</h3></header><p>Finding.</p></article>
+</section>
+<section id="table">
+  <span class="eyebrow">Numbers</span>
+  <h2>Table only</h2>
+  <p style="height:900px">Tall section with no cards.</p>
+</section>
+</main>
+
+<script id="doc-js" src="https://cdn.jsdelivr.net/npm/mojo-skills@1/skills/interactive-html-doc/doc.js"></script>
