@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0
+
+- interactive-html-doc: diagram panels. Every diagram sits in a `.dpanel` at the content column's width, scaled to fit, height capped at about 60vh, legend strip below. An always-visible, accent-tinted Expand button at the top right opens the panel as a full-viewport overlay (24px gutters, page dimmed, scroll locked) where the drawing scales to fit width and height and hover cards, trace, drawers and notes still work. Collapse, Esc or a click on the dimmed page closes it, and focus returns to the button. The panel glides between states, with no motion under reduced motion. On phones Expand opens full screen with sideways scroll. This replaces the earlier full-width, min-width-scroller rule for wide figures.
+- interactive-html-doc: optional decision dashboard module for pages where the reader must decide from status: a KPI strip of 3–5 measures, one primary chart, up to two supporting charts, one table capped at 5–7 rows with View all. Every chart has a one-line takeaway, hover values, a Real/Sample badge, axes checked against the data and a visually hidden data table. Status is never colour alone; no glow or gradients; the decision fits one 1440px screen.
+- doc.css and doc.js add the panel overlay, a shared hover card (`[data-tip]`, arrow-key stepping with `data-tipnav`), capped tables (`table[data-rows]`), the dashboard styles and the chart series tokens `--s1` and `--s2`.
+- template.html adds a sample diagram panel and a sample dashboard on fake data.
+- The release check covers both: Expand and Collapse, Esc, focus return, light, dark, 390px phone and reduced motion.
+- review-pane: no changes; rvx.js reports 1.4.0 because every file in the package shares one version.
+
 ## 1.3.1
 
 - interactive-html-doc: SKILL.md no longer refers to internal drafts or reports; the diagram-design references point to its repository.
