@@ -63,11 +63,17 @@ function placeTip(){const r=tipEl.getBoundingClientRect(),t=tip.getBoundingClien
   tip.style.left=x+'px';tip.style.top=y+'px';}
 const hideTip=()=>{tip.hidden=true;tipEl=null;};
 const tipOf=e=>e.target&&e.target.closest?e.target.closest('[data-tip]'):null;
-document.addEventListener('pointerover',e=>{const el=tipOf(e);if(el)showTip(el);else hideTip();});
-document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('[data-tipnav]'))return;const el=tipOf(e);if(el)showTip(el);else hideTip();});
+/* A card opened from the keyboard stays until the pointer really moves: a scroll under a resting mouse fires pointer events
+   at the same spot, and those must not hide it. */
+let tipKey=false,lastXY='';
+document.addEventListener('pointermove',e=>{lastXY=e.clientX+','+e.clientY;},{passive:true});
+document.addEventListener('pointerover',e=>{const xy=e.clientX+','+e.clientY;if(tipKey&&xy===lastXY)return;lastXY=xy;tipKey=false;
+  const el=tipOf(e);if(el)showTip(el);else hideTip();});
+document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('[data-tipnav]'))return;const el=tipOf(e);if(el){tipKey=true;showTip(el);}else hideTip();});
 document.addEventListener('scroll',()=>{if(tipEl)placeTip();},{passive:true,capture:true});
 document.querySelectorAll('[data-tipnav]').forEach(box=>{box.setAttribute('tabindex','0');let i=0;const marks=()=>[...box.querySelectorAll('[data-tip]')];
-  const go=k=>{const a=marks();if(!a.length)return;i=(k+a.length)%a.length;a.forEach((m,j)=>m.classList.toggle('tip-on',j===i));showTip(a[i]);};
+  const go=k=>{const a=marks();if(!a.length)return;i=(k+a.length)%a.length;a.forEach((m,j)=>m.classList.toggle('tip-on',j===i));
+    if(a[i].scrollIntoView)a[i].scrollIntoView({block:'nearest',inline:'nearest'});tipKey=true;showTip(a[i]);};
   box.addEventListener('focus',()=>go(i));box.addEventListener('blur',()=>{marks().forEach(m=>m.classList.remove('tip-on'));hideTip();});
   box.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();go(i+d);}});});
 
