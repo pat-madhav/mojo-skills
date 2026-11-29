@@ -1,4 +1,4 @@
-/* Review pane (rvx) v1.2.0 · a floating feedback overlay for HTML prototypes under review.
+/* Review pane (rvx) v1.3.0 · a floating feedback overlay for HTML prototypes under review.
    Source: https://github.com/pat-madhav/mojo-skills (skills/review-pane/rvx.js) · MIT licence.
    Page needs two JSON script tags: id="rv-data" holds the asks [{"n":1,"ask":"Summary line","changed":"What changed","go":"#css-selector"}],
    id="rv-state" holds the marks ({} at first; Save copy writes them there). Load this file in a script tag with id="rvx-js"
@@ -281,7 +281,7 @@ document.addEventListener('pointerdown',e=>{if(!MN.hidden&&!MN.contains(e.target
 document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))return;if(e.metaKey||e.ctrlKey||e.altKey)return;
  if(e.key==='[')go(cur-1);else if(e.key===']')go(cur+1);else if(e.key==='Escape'&&!MN.hidden)closeMenu()});
 let scT;addEventListener('scroll',()=>{tick();clearTimeout(scT);scT=setTimeout(reclear,140)},{passive:true});
-window.rvx={version:'1.2.0'};addEventListener('resize',()=>{autoPlace(true);tick()});
+window.rvx={version:'1.3.0'};addEventListener('resize',()=>{autoPlace(true);tick()});
 paint();bindTarget();P.hidden=!!st._hidden;DK.hidden=!st._hidden;
 requestAnimationFrame(()=>{autoPlace(true);frame()});addEventListener('load',()=>{autoPlace(true);frame()});
 })();

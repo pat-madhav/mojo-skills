@@ -5,6 +5,7 @@ Agent skills by Pat Madhavaram ("Mojo"). They are tool-neutral: each skill is a 
 | Skill | What it does |
 |---|---|
 | [review-pane](skills/review-pane/SKILL.md) | A floating review overlay for HTML prototypes. The reviewer steps through the asks, approves ✓ or rejects ✕ each change with a note, and saves a copy with the marks. The skill also holds the routine for running review rounds from that saved copy. |
+| [interactive-html-doc](skills/interactive-html-doc/SKILL.md) | Long-form HTML documents (reviews, reports, plans) with a sticky section bar, collapsible sections and cards, bulk toggles, and grouped flowcharts or timeline swimlanes. Pages start from `template.html`, which loads the shared `doc.css` and `doc.js`. |
 
 ## Install
 
@@ -70,13 +71,27 @@ GitHub Pages serves the same files at `https://pat-madhav.github.io/mojo-skills/
 
 The page also needs its asks and a place for the marks. See [the review-pane skill](skills/review-pane/SKILL.md).
 
+## Using doc.css and doc.js on a page
+
+`skills/interactive-html-doc/doc.css` and `doc.js` are the single source of the document styles and behaviour. Pages start from [`template.html`](skills/interactive-html-doc/template.html), which loads both from jsDelivr:
+
+```html
+<!-- default: follow the latest 1.x release -->
+<link rel="stylesheet" id="doc-css" href="https://cdn.jsdelivr.net/npm/mojo-skills@1/skills/interactive-html-doc/doc.css">
+<script id="doc-js" src="https://cdn.jsdelivr.net/npm/mojo-skills@1/skills/interactive-html-doc/doc.js"></script>
+
+<!-- or stay on one release: change @1 to @1.3.0 -->
+```
+
+For a page that must work offline, the skill's offline-copy step inlines both files. See [the interactive-html-doc skill](skills/interactive-html-doc/SKILL.md).
+
 ## Releasing
 
-1. Change the skill. For rvx.js, bump the version in its first line and in `window.rvx.version`.
+1. Change the skill. Every release bumps rvx.js's version (its first line and `window.rvx.version`), even when only another skill changed, because the package has one version.
 2. Set the same version in `package.json` and `.claude-plugin/plugin.json`, and add a `CHANGELOG.md` entry.
 3. Tag and push: `git tag v1.2.0 && git push origin v1.2.0`.
 
-The release workflow checks that the versions match, loads the pane in a headless browser (light, dark and 390px phone width), and publishes only if that passes: npm (for jsDelivr), a GitHub release and GitHub Pages.
+The release workflow checks that the versions match, loads the pane and the document template in a headless browser (light, dark and 390px phone width), and publishes only if that passes: npm (for jsDelivr), a GitHub release and GitHub Pages.
 
 Run the browser check locally with `npm install && npx playwright install chromium && npm test`.
 

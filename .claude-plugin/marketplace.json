@@ -6,9 +6,9 @@
     {
       "name": "mojo-skills",
       "source": "./",
-      "description": "review-pane and more: tool-neutral agent skills.",
+      "description": "review-pane, interactive-html-doc and more: tool-neutral agent skills.",
       "category": "productivity",
-      "keywords": ["skills", "review", "prototype"]
+      "keywords": ["skills", "review", "prototype", "html", "document"]
     }
   ]
 }

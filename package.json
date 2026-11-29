@@ -1,15 +1,15 @@
 {
   "name": "mojo-skills",
-  "version": "1.2.0",
-  "description": "Mojo's agent skills, tool-neutral: review-pane (a floating approve/reject review overlay for HTML prototypes) and more.",
+  "version": "1.3.0",
+  "description": "Mojo's agent skills, tool-neutral: review-pane (a floating approve/reject review overlay for HTML prototypes) and interactive-html-doc (long-form HTML documents with a sticky section bar and collapsible sections).",
   "license": "MIT",
   "author": "Pattabhi Madhavaram",
   "repository": { "type": "git", "url": "git+https://github.com/pat-madhav/mojo-skills.git" },
   "homepage": "https://github.com/pat-madhav/mojo-skills#readme",
-  "keywords": ["agent-skills", "claude-code", "codex", "cursor", "review", "prototype"],
+  "keywords": ["agent-skills", "claude-code", "codex", "cursor", "review", "prototype", "html", "document"],
   "files": ["skills/", "README.md", "LICENSE", "CHANGELOG.md"],
   "scripts": {
-    "test": "node tests/pane.test.js"
+    "test": "node tests/pane.test.js && node tests/doc.test.js"
   },
   "devDependencies": {
     "playwright": "1.65.0"
