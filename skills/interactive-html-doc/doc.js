@@ -1,6 +1,6 @@
 (function(){
 /* interactive-html-doc doc.js. VERSION must match the package version (checked at release). */
-const VERSION='1.5.0';
+const VERSION='1.5.1';
 if(window.docjs)return;               // already running: a late CDN copy after the built-in copy took over
 const SRC=(document.currentScript&&document.currentScript.src)||'';  // empty when the built-in copy runs
 window.docjs={version:VERSION,badge:()=>{}};

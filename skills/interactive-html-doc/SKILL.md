@@ -268,7 +268,7 @@ var DOC_MODE = 'pinned';   // or 'living'
 
 | Mode | Loads | Use for |
 |---|---|---|
-| **Pinned** (default) | the exact release the template came from (`@1.5.0`), with Subresource Integrity (SRI: the browser checks each file against a hash in the page and refuses a file that differs) and `crossorigin` | any doc that is shared, published, sent or kept as a record. It looks and behaves the same for every reader, always. |
+| **Pinned** (default) | the exact release the template came from (`@1.5.1`), with Subresource Integrity (SRI: the browser checks each file against a hash in the page and refuses a file that differs) and `crossorigin` | any doc that is shared, published, sent or kept as a record. It looks and behaves the same for every reader, always. |
 | **Living** (opt-in) | the latest 1.x release (`@1`), no SRI | the author's own working docs, which should pick up fixes and features without being rebuilt. |
 
 - **Offline and failures.** If a CDN file fails to load (no network, blocked, or refused by the integrity check), the loader injects the built-in copy and the page still works fully, including the Expand overlay and the dashboard. In a pinned page the copy is the same release; in a living page it is the release the page was built with, so offline it may be older than what `@1` serves online.

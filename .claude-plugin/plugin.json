@@ -1,6 +1,6 @@
 {
   "name": "mojo-skills",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Mojo's agent skills: review-pane, a floating approve/reject review overlay for HTML prototypes, with its review-round routine; and interactive-html-doc, long-form HTML documents with a sticky section bar, collapsible sections and grouped diagrams.",
   "author": { "name": "Pattabhi Madhavaram" },
   "license": "MIT",

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1
+
+- interactive-html-doc: fixed the offline fallback's style order. When the built-in copy of `doc.css` took over, it was added after the page's own styles, so it could override page-specific rules (for example a page's own colour tokens) and an offline page could look different from the same page online. The copy now goes where the CDN stylesheet would have been, so page styles win in both cases. Only the loader in `template.html` changed; pages made from 1.5.0 can take the new loader block from this release's template.
+- review-pane: no changes; rvx.js reports 1.5.1 because every file in the package shares one version.
+
 ## 1.5.0
 
 - interactive-html-doc: two loading modes, both with an offline fallback.
