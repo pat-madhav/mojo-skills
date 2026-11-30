@@ -27,7 +27,8 @@ var DOC_MODE = 'pinned'; // 'pinned': exact release + integrity check (default; 
   function cssCopy() {
     if (h.getAttribute('data-doc-css') === 'copy') return;
     h.setAttribute('data-doc-css', 'copy');
-    ready(function () { var t = d.getElementById('doc-css-copy'); if (t) d.head.appendChild(t.content.cloneNode(true)); if (window.docjs) window.docjs.badge(); });
+    // Insert the copy where the CDN <link> sits, so the page's own styles after it still win, as they do online.
+    ready(function () { var t = d.getElementById('doc-css-copy'); if (t) { var at = d.getElementById('doc-css'), c = t.content.cloneNode(true); if (at && at.parentNode) at.parentNode.insertBefore(c, at.nextSibling); else d.head.appendChild(c); } if (window.docjs) window.docjs.badge(); });
   }
   function jsCopy() {
     if (window.docjs || h.getAttribute('data-doc-js') === 'copy') return;

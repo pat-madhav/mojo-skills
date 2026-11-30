@@ -309,6 +309,8 @@ async function loadingChecks(browser, run, check, out) {
       check(R, st.css === 'copy' && st.js === 'copy' && st.inline, 'built-in copy took over for doc.css and doc.js');
       if (c.cdn === 'tamper') check(R, !st.tampered && st.radius === '14px', 'altered CDN files refused (integrity check)');
       check(R, st.radius === '14px' && st.links === 5, 'built-in copy styles the page and builds the bar');
+      check(R, await page.evaluate(() => { const l = document.getElementById('doc-css'), c = document.getElementById('doc-css-inline'), pg = [...document.querySelectorAll('style')].find(x => x !== c && x.textContent.includes('#order-flow'));
+        return l.nextElementSibling === c && !!(c.compareDocumentPosition(pg) & Node.DOCUMENT_POSITION_FOLLOWING); }), 'built-in CSS sits where the CDN link was, before the page styles');
       await page.click('#summary h2 .stog');
       const folded = await page.$eval('#summary', s => s.classList.contains('collapsed'));
       await page.click('#summary h2 .stog');
