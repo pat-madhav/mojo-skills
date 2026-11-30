@@ -26,6 +26,7 @@ jobs:
           test "$(node -p "require('./package.json').version")" = "$V"
           test "$(node -p "require('./.claude-plugin/plugin.json').version")" = "$V"
           head -1 skills/review-pane/rvx.js | grep -q "v$V "
+          grep -q "const VERSION='$V';" skills/interactive-html-doc/doc.js
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: npm test

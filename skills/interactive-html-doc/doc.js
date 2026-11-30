@@ -1,4 +1,9 @@
 (function(){
+/* interactive-html-doc doc.js. VERSION must match the package version (checked at release). */
+const VERSION='1.5.0';
+if(window.docjs)return;               // already running: a late CDN copy after the built-in copy took over
+const SRC=(document.currentScript&&document.currentScript.src)||'';  // empty when the built-in copy runs
+window.docjs={version:VERSION,badge:()=>{}};
 /* Sticky section bar + active highlight + collapsible sections/cards + bulk toggles. Markup contract:
    main > section[id] > h2                     -> a major section (auto-listed in the bar; data-nav="Short name" overrides the label)
    section[data-noun="tiers"]                  -> noun for that section's bulk toggle ("Collapse 5 tiers")
@@ -124,4 +129,16 @@ window.addEventListener('keydown',e=>{if(!openP)return;
   if(e.key!=='Tab')return;
   const f=[openP,...document.querySelectorAll('.dfloat')].flatMap(r=>[...r.querySelectorAll(FOC)]).filter(el=>el.getClientRects().length&&!el.closest('[hidden]'));
   if(!f.length)return;e.preventDefault();const i=f.indexOf(document.activeElement);f[(i<0?0:i+(e.shiftKey?f.length-1:1))%f.length].focus();});
+
+/* Footer badge: "interactive-html-doc <version> · pinned|living · online|offline copy". The loader in template.html sets
+   data-doc-mode on <html>, and data-doc-css / data-doc-js = "copy" when it fell back to the built-in copy. Pages without the
+   loader get the mode from this script's address (an exact version is pinned, @1 is living). */
+function badge(){const h=document.documentElement.dataset;
+  const mode=h.docMode||(/@\d+\.\d+\.\d+\//.test(SRC)?'pinned':'living');
+  const off=!SRC||h.docCss==='copy'||h.docJs==='copy';
+  let b=document.getElementById('doc-badge');
+  if(!b){b=document.createElement('footer');b.id='doc-badge';b.className='docbadge';(document.querySelector('main')||document.body).appendChild(b);}
+  b.textContent='interactive-html-doc '+VERSION+' · '+mode+' · '+(off?'offline copy':'online');
+  b.title=(mode==='pinned'?'Pinned: loads exactly this release':'Living: follows the latest 1.x release')+(off?'; running from the copy built into this page':'; loaded from the CDN');}
+window.docjs.badge=badge;badge();
 })();

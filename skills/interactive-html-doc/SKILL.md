@@ -19,9 +19,9 @@ Use this for any HTML document someone will read, navigate and come back to: arc
 2. **Outline as sections.** One `<section id>` per major topic, in reading order. Each gets an eyebrow (short context label) and an `<h2>`. Inside, group detail into cards with an `<h3>` (or a `<header>` holding the `<h3>`). Put long Q&A or appendix material last.
    - For every figure you plan, run **Figures: decide before you draw** (below) first: confirm a figure beats a paragraph or table, pick the type, and check the budget.
 3. **Load the artifact-design skill** (and artifact-capabilities if the page needs to save shared data) before writing the page.
-4. **Start from `template.html`** (next to this SKILL.md). It loads `doc.css` and `doc.js` from the CDN; never edit or paste a copy of them into the page. Replace the sample content using the markup contract.
+4. **Start from `template.html`** (next to this SKILL.md) and **pick the loading mode** (below): pinned for anything that will be shared or published, living only for the author's own working docs. Keep the template's loader and built-in copy as they are; never edit `doc.css` or `doc.js` inside the page. Replace the sample content using the markup contract.
 5. **Test in a headless browser** (checklist below), then publish and deliver.
-6. **Offline copy**, only when the page must work without the network (see Delivery).
+6. **Check the footer badge** on the published page: it names the version, the mode and whether the page runs online or from its built-in copy.
 
 ## Markup contract (the script reads this; no IDs to wire by hand)
 
@@ -216,6 +216,7 @@ function layoutLanes(lanes,cols,items,o){
 - Diagrams: no arrow crosses a box, every group and box shape and badge appears in the legend, and in swimlanes, items with the same start column share the same x in every lane and nothing overlaps inside a lane.
 - Diagram panels: the panel is as wide as the content column and the drawing at most 60vh tall; Expand is visible without hover at the top right; the overlay has 24 px gutters (full screen on phones, with sideways scroll), dims and locks the page, and scales the drawing to fit; hover cards, trace, drawers and notes work inside it; Collapse and Esc close it and return focus to the button; no animation under reduced motion.
 - Decision dashboard: 3–5 KPI tiles, one primary chart that is the largest element, at most two supporting charts, the table capped with View all; each chart has a takeaway, a Real/Sample badge, hover values and a hidden table matching its marks, and its marks sit on its axis; no glow or gradients; status text clears 4.5:1 on its tint; the section fits one 1440 px screen.
+- Loading: the badge reads the right version and mode; with the CDN blocked the page renders and works from its built-in copy and the badge says "offline copy".
 - Look at the screenshots before publishing.
 - **Figure gate (adapted from diagram-design):**
   - Would a table or paragraph do the same job? Did the remove test cut anything? Is accent on two elements or fewer? Is every type in the legend, and nothing extra?
@@ -227,8 +228,7 @@ function layoutLanes(lanes,cols,items,o){
 ## Delivery
 
 - Publish as an Artifact (the page source without a doctype; the publish adds the skeleton). Republish to the same file path for updates.
-- If a standalone `.html` copy is needed (for a shared drive or email), make the offline copy first (below), then wrap it: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>body{margin:0}</style>` + page + `</html>`. Swap any links to sibling artifacts for relative file names. Keep the global `[hidden]` rule (it is the first line of `doc.css`), since the Artifact skeleton is not there to supply it.
-- **Offline copy.** Inline both files so the page needs no network: replace `<link id="doc-css" …>` with `<style>` + the contents of `doc.css` + `</style>`, and replace `<script id="doc-js" …></script>` with `<script>` + the contents of `doc.js` + `</script>`. Take both files from the same release the page loaded (for `@1`, the latest 1.x), and keep the script last in the body.
+- If a standalone `.html` copy is needed (for a shared drive or email), wrap the page as it is (the built-in copy already makes it work offline): `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>body{margin:0}</style>` + page + `</html>`. Swap any links to sibling artifacts for relative file names. Keep the global `[hidden]` rule (it is the first line of `doc.css`), since the Artifact skeleton is not there to supply it.
 - If the user has a standing rule about where such documents are saved (a Drive or project folder), follow it after each update, and ask for approval if access is needed.
 - After publishing, say in one sentence what changed.
 - **Figure exports, only when asked** (adapted from diagram-design): SVG or PNG of a single figure is produced from the rendered HTML (headless browser for PNG at 2× or 3×), never hand-written separately, and carries only the `<svg>`, not the page around it. Prefix the `<defs>` IDs (markers, patterns) with the figure's slug so several exported figures can share one host page. Sizes by destination: document inline 960×600, wide doc or 16:9 slide 1280×720, 4:3 slide 1024×768, link card 1200×632 (keep 64 px clear), square post 1080×1080, A4 landscape 1120×792 at 3×, A3 1584×1120, US Letter 1056×816, or "fit" (content box rounded up to 4, plus 40 px margins and 60 px for the legend).
@@ -244,26 +244,36 @@ When asked to convert, redraw or tidy a draw.io (`.drawio`), Mermaid (`.mmd`, `.
 
 ## Starter template
 
-`template.html` is the starting page. It holds sample content and two tags that load the shared files:
+`template.html` is the starting page. It holds sample content and three generated blocks; keep all three:
 
-```html
-<link rel="stylesheet" id="doc-css" href="https://cdn.jsdelivr.net/npm/mojo-skills@1/skills/interactive-html-doc/doc.css">
-…page content…
-<script id="doc-js" src="https://cdn.jsdelivr.net/npm/mojo-skills@1/skills/interactive-html-doc/doc.js"></script>
-```
+| Block | Where | What it does |
+|---|---|---|
+| Loader (`<script id="doc-loader">`) | top of the page | Loads `doc.css` and `doc.js` from jsDelivr in the chosen mode and falls back to the built-in copy. Its first line is the mode switch. |
+| Built-in copy (`<template id="doc-css-copy">` and `<script type="text/plain" id="doc-js-copy">`) | end of the page | The same `doc.css` and `doc.js`, stored without running. Used only when a CDN file fails to load. |
 
 | File | Holds |
 |---|---|
-| `doc.css` | Theme tokens (light and dark, including chart series `--s1`, `--s2`), layout, the sticky bar, the collapse and bulk-toggle styles, diagram panels and the expanded overlay, the hover card, and the decision dashboard. |
-| `doc.js` | The sticky bar, active highlight, collapsible sections and cards, bulk toggles, remembered fold state, the Expand/Collapse overlay for diagram panels, hover values, and "View all" for capped tables. It reads the markup contract above, so keep the `<script>` at the end of the body. |
+| `doc.css` | Theme tokens (light and dark, including chart series `--s1`, `--s2`), layout, the sticky bar, the collapse and bulk-toggle styles, diagram panels and the expanded overlay, the hover card, the decision dashboard, and the footer badge. |
+| `doc.js` | The sticky bar, active highlight, collapsible sections and cards, bulk toggles, remembered fold state, the Expand/Collapse overlay for diagram panels, hover values, "View all" for capped tables, and the footer badge. It runs once the page has loaded and reads the markup contract above. |
 
-The template also shows a sample diagram panel (with hover cards, trace, a drawer and notes, in a small page script) and a sample decision dashboard on fake data, badged Sample. Delete what the page doesn't need.
+The template also shows a sample diagram panel (with hover cards, trace, a drawer and notes, in a small page script) and a sample decision dashboard on fake data, badged Sample. Delete what the page doesn't need. Page-specific styles go in a `<style>` after the loader, using the `:root` tokens.
 
-Pick the address by how the page should follow releases:
+## Loading modes
 
-| Address | Loads |
-|---|---|
-| `…/npm/mojo-skills@1/skills/interactive-html-doc/doc.css` (and `doc.js`) | the latest 1.x release (default) |
-| `…/npm/mojo-skills@1.4.0/skills/interactive-html-doc/doc.css` (and `doc.js`) | exactly v1.4.0, never changes (only when a page must stay frozen) |
+Every page loads `doc.css` and `doc.js` from jsDelivr (claude.ai artifact pages may load files only from npm CDNs) and carries a built-in copy of both. Choose the mode on the loader's first line:
 
-claude.ai artifact pages may load files only from npm CDNs, so use the jsDelivr address there. Page-specific styles go in a `<style>` after the `<link>`, using the `:root` tokens.
+```html
+var DOC_MODE = 'pinned';   // or 'living'
+```
+
+| Mode | Loads | Use for |
+|---|---|---|
+| **Pinned** (default) | the exact release the template came from (`@1.5.0`), with Subresource Integrity (SRI: the browser checks each file against a hash in the page and refuses a file that differs) and `crossorigin` | any doc that is shared, published, sent or kept as a record. It looks and behaves the same for every reader, always. |
+| **Living** (opt-in) | the latest 1.x release (`@1`), no SRI | the author's own working docs, which should pick up fixes and features without being rebuilt. |
+
+- **Offline and failures.** If a CDN file fails to load (no network, blocked, or refused by the integrity check), the loader injects the built-in copy and the page still works fully, including the Expand overlay and the dashboard. In a pinned page the copy is the same release; in a living page it is the release the page was built with, so offline it may be older than what `@1` serves online.
+- **Footer badge.** `doc.js` adds `interactive-html-doc <version> · pinned|living · online|offline copy` at the end of `main`. "Offline copy" means at least one file came from the built-in copy.
+- **Why shared docs are pinned.** A living doc changes when a new 1.x ships, so what a reader saw last month may not be what they see today, and its files are not integrity-checked. A pinned doc never changes under the reader, and a tampered CDN file is refused.
+- **Upgrading a pinned doc** to a newer release: take the loader and built-in copy blocks from that release's `template.html`; the page content stays.
+- **Maintainers:** `npm run build` writes the loader (version and SRI hashes) and the built-in copy into `template.html` from `doc.css`, `doc.js` and the package version. The release check fails if the template is out of date.
+- Pages from before 1.5.0 load `@1` with plain `<link>` and `<script>` tags. They keep working, get the badge (shown as living), and have no built-in copy.

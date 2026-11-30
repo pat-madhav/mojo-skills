@@ -5,6 +5,9 @@
 // Diagram panel: content-column width, height cap, always-visible Expand; the overlay (24px gutters, or full screen with
 // sideways scroll on the phone), scroll lock, scale to fit, hover card, trace, drawer and notes inside it, Tab loop,
 // Collapse, Esc and focus return; a glide normally and no animation under reduced motion.
+// Loading modes: the template is in sync with doc.css, doc.js and the version (built-in copy, SRI hashes); pinned loads the
+// exact release with integrity checks; living loads @1 without; with the CDN blocked, or a file that fails its integrity
+// check, the built-in copy takes over and the page still works; the footer badge names version, mode and source.
 // Decision dashboard: KPI strip, one primary chart (the largest), at most two supporting charts, a capped table with View all,
 // takeaway + Real/Sample badge + hidden data table on every chart, marks placed on their axes, hover values,
 // status never colour alone, no glow or gradients, contrast, and the decision on one 1440px screen.
@@ -13,8 +16,22 @@ const fs = require('fs'), path = require('path');
 const dir = path.join(__dirname, '..', 'skills', 'interactive-html-doc');
 const out = process.argv[2] || path.join(__dirname, 'shots');
 fs.mkdirSync(out, { recursive: true });
-const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>'
-  + fs.readFileSync(path.join(dir, 'template.html'), 'utf8') + '</body></html>';
+const V = require('../package.json').version;
+const wrap = body => '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>' + body + '</body></html>';
+const tpl = fs.readFileSync(path.join(dir, 'template.html'), 'utf8');
+const livingTpl = tpl.replace("var DOC_MODE = 'pinned';", "var DOC_MODE = 'living';");
+const CDN = /cdn\.jsdelivr\.net\/npm\/mojo-skills@([^/]+)\/skills\/interactive-html-doc\/(doc\.(css|js))$/;
+// cdn: 'ok' serves the repo files (with CORS, as jsDelivr does), 'block' aborts, 'tamper' serves altered files.
+async function route(page, body, cdn = 'ok', seen = []) {
+  await page.route('https://doc.test/', r => r.fulfill({ contentType: 'text/html', body: wrap(body) }));
+  await page.route(CDN, r => {
+    const [, ver, f] = r.request().url().match(CDN); seen.push(ver + '/' + f);
+    if (cdn === 'block') return r.abort('internetdisconnected');
+    let b = fs.readFileSync(path.join(dir, f), 'utf8');
+    if (cdn === 'tamper') b = f.endsWith('.js') ? 'window.__tampered=1;' + b : b + '\n.card{border-radius:0!important}';
+    r.fulfill({ contentType: f.endsWith('.css') ? 'text/css' : 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body: b });
+  });
+}
 
 (async () => {
   const browser = await chromium.launch();
@@ -31,12 +48,13 @@ const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(String(e)));
-    await page.route('https://doc.test/', r => r.fulfill({ contentType: 'text/html', body: html }));
-    await page.route(/cdn\.jsdelivr\.net\/npm\/mojo-skills@1\/skills\/interactive-html-doc\/(doc\.(css|js))$/, r => {
-      const f = r.request().url().split('/').pop();
-      r.fulfill({ contentType: f.endsWith('.css') ? 'text/css' : 'text/javascript', body: fs.readFileSync(path.join(dir, f), 'utf8') });
-    });
+    const seen = [];
+    await route(page, tpl, 'ok', seen);
     await page.goto('https://doc.test/');
+    await page.waitForFunction(() => window.docjs);
+    check(run.name, seen.includes(V + '/doc.css') && seen.includes(V + '/doc.js') && seen.length === 2, 'pinned: loads exactly @' + V + ' (' + seen.join(', ') + ')');
+    check(run.name, await page.evaluate(() => ['doc-css', 'doc-js'].every(id => { const e = document.getElementById(id); return e.integrity.startsWith('sha384-') && e.crossOrigin === 'anonymous'; })), 'pinned: integrity and crossorigin on both files');
+    check(run.name, (await page.$eval('#doc-badge', b => b.textContent)) === `interactive-html-doc ${V} · pinned · online`, 'badge ' + await page.$eval('#doc-badge', b => b.textContent));
     const links = await page.$$eval('#toc .links a', as => as.map(a => a.textContent));
     check(run.name, links.join('|') === 'Summary|Decision|Details|Flow|Table only', 'bar links ' + links.join(', '));
     check(run.name, await page.$eval('.card', c => getComputedStyle(c).borderRadius === '14px'), 'doc.css applied');
@@ -47,6 +65,7 @@ const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
     await page.click('#summary h2 .stog');
     check(run.name, await page.$eval('#summary', s => s.classList.contains('collapsed')), 'section toggle folds section');
     await page.reload();
+    await page.waitForFunction(() => window.docjs);
     check(run.name, await page.$eval('#summary', s => s.classList.contains('collapsed')) && (await bulk()) === 'Expand 2 tiers', 'fold state survives reload');
     await page.click('#allTog');
     check(run.name, await page.$$eval('main .collapsed', a => a.length === 0), 'Expand all opens everything');
@@ -56,7 +75,9 @@ const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
     check(run.name, errors.length === 0, 'no page errors ' + errors.join('; '));
     await page.screenshot({ path: path.join(out, `doc-${run.name}.png`), fullPage: true });
     await ctx.close();
+    await loadingChecks(browser, run, check, out);
   }
+  syncChecks(check);
   await browser.close();
   process.exit(fails ? 1 : 0);
 })();
@@ -247,4 +268,62 @@ function contrast(a, b) {
   const p = c => { const m = c.match(/[\d.]+/g).map(Number).slice(0, 3); return c.startsWith('color(') ? m.map(v => v * 255) : m; };
   const L = c => { const [r, g, b] = p(c).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const x = L(a), y = L(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+// The template's loader and built-in copy match the files and version being released (npm run build writes them).
+function syncChecks(check) {
+  const crypto = require('crypto'), sri = f => 'sha384-' + crypto.createHash('sha384').update(fs.readFileSync(path.join(dir, f))).digest('base64');
+  const css = fs.readFileSync(path.join(dir, 'doc.css'), 'utf8'), js = fs.readFileSync(path.join(dir, 'doc.js'), 'utf8');
+  check('build', js.includes(`const VERSION='${V}';`), `doc.js VERSION is ${V}`);
+  check('build', tpl.includes(`var V = '${V}'`) && tpl.includes(`css: '${sri('doc.css')}'`) && tpl.includes(`js: '${sri('doc.js')}'`), 'template loader has this version and the SRI hashes of doc.css and doc.js');
+  check('build', tpl.includes(`<style id="doc-css-inline">${css}</style>`) && tpl.includes(`<script type="text/plain" id="doc-js-copy">${js}</script>`), 'template built-in copy equals doc.css and doc.js (run npm run build)');
+  check('build', tpl.split('\n').filter(l => l.includes("var DOC_MODE = 'pinned';")).length === 1, 'pinned by default, one line to switch');
+}
+
+async function loadingChecks(browser, run, check, out) {
+  const cases = [
+    { name: 'blocked', body: tpl, cdn: 'block', badge: `${V} · pinned · offline copy` },
+    { name: 'sri-mismatch', body: tpl, cdn: 'tamper', badge: `${V} · pinned · offline copy` },
+    { name: 'living', body: livingTpl, cdn: 'ok', badge: `${V} · living · online` },
+    { name: 'living-blocked', body: livingTpl, cdn: 'block', badge: `${V} · living · offline copy` },
+  ];
+  for (const c of cases) {
+    const R = `${run.name}/${c.name}`;
+    const ctx = await browser.newContext({ viewport: run.viewport, colorScheme: run.scheme });
+    const page = await ctx.newPage(), errors = [], seen = [];
+    page.on('pageerror', e => errors.push(String(e)));
+    await route(page, c.body, c.cdn, seen);
+    await page.goto('https://doc.test/');
+    await page.waitForFunction(() => window.docjs, null, { timeout: 8000 });
+    await page.waitForTimeout(150);
+    const st = await page.evaluate(() => ({ badge: document.getElementById('doc-badge').textContent, css: document.documentElement.dataset.docCss, js: document.documentElement.dataset.docJs,
+      tampered: !!window.__tampered, radius: getComputedStyle(document.querySelector('.card')).borderRadius, links: document.querySelectorAll('#toc .links a').length,
+      inline: !!document.getElementById('doc-css-inline'), integ: !!document.getElementById('doc-js').integrity }));
+    check(R, st.badge === 'interactive-html-doc ' + c.badge, 'badge ' + st.badge);
+    if (c.name.startsWith('living')) {
+      check(R, seen.length >= 2 && seen.every(x => x.startsWith('1/')) && !st.integ, 'living: loads @1 without integrity (' + seen.join(', ') + ')');
+    }
+    if (c.cdn === 'ok') {
+      check(R, !st.css && !st.js && !st.inline, 'CDN files used, built-in copy idle');
+    } else {
+      check(R, st.css === 'copy' && st.js === 'copy' && st.inline, 'built-in copy took over for doc.css and doc.js');
+      if (c.cdn === 'tamper') check(R, !st.tampered && st.radius === '14px', 'altered CDN files refused (integrity check)');
+      check(R, st.radius === '14px' && st.links === 5, 'built-in copy styles the page and builds the bar');
+      await page.click('#summary h2 .stog');
+      const folded = await page.$eval('#summary', s => s.classList.contains('collapsed'));
+      await page.click('#summary h2 .stog');
+      await page.$eval('#order-flow', p => p.scrollIntoView({ block: 'center' }));
+      await page.click('#order-flow .dexp');
+      await page.waitForTimeout(420);
+      const ex = await page.$eval('#order-flow', p => p.classList.contains('is-expanded'));
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(420);
+      const back = await page.evaluate(() => !document.getElementById('order-flow').classList.contains('is-expanded') && document.activeElement === document.querySelector('#order-flow .dexp'));
+      check(R, folded && ex && back, 'offline page works: section toggle, Expand, Esc');
+      check(R, await page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth), 'no horizontal scroll');
+      if (c.name === 'blocked') await page.screenshot({ path: path.join(out, `doc-${run.name}-offline.png`), fullPage: true });
+    }
+    check(R, errors.length === 0, 'no page errors ' + errors.join('; '));
+    await ctx.close();
+  }
 }
