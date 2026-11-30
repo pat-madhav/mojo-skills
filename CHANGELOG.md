@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.5.0
+
+- interactive-html-doc: two loading modes, both with an offline fallback.
+  - **Pinned** (default, for any doc that is shared or published): loads `doc.css` and `doc.js` from jsDelivr at the exact release, with Subresource Integrity hashes and `crossorigin`.
+  - **Living** (opt-in, for the author's own working docs): loads `@1`, no integrity check.
+  - Every page carries a built-in copy of `doc.css` (in a `<template>`) and `doc.js` (in a non-running script block). If a CDN file fails to load, is blocked or fails its integrity check, the page injects the copy and keeps working offline.
+  - Footer badge on every doc: `interactive-html-doc <version> · pinned|living · online|offline copy`.
+  - `template.html` is pinned by default; one line (`DOC_MODE`) switches it to living. The old "offline copy" step in SKILL.md is replaced by this.
+- `doc.js` reports its version (`window.docjs.version`) and runs only once if both the CDN file and the built-in copy load.
+- `npm run build` writes the loader and the built-in copy into `template.html`; the release check verifies the template, the SRI hashes and `doc.js`'s version.
+- Tests: pinned and living online, CDN blocked, integrity mismatch, badge text, in light, dark and 390px phone.
+- review-pane: no changes; rvx.js reports 1.5.0 because every file in the package shares one version.
+
 ## 1.4.0
 
 - interactive-html-doc: diagram panels. Every diagram sits in a `.dpanel` at the content column's width, scaled to fit, height capped at about 60vh, legend strip below. An always-visible, accent-tinted Expand button at the top right opens the panel as a full-viewport overlay (24px gutters, page dimmed, scroll locked) where the drawing scales to fit width and height and hover cards, trace, drawers and notes still work. Collapse, Esc or a click on the dimmed page closes it, and focus returns to the button. The panel glides between states, with no motion under reduced motion. On phones Expand opens full screen with sideways scroll. This replaces the earlier full-width, min-width-scroller rule for wide figures.
