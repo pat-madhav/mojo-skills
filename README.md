@@ -97,7 +97,7 @@ A page made with this skill gets its look and behaviour from two shared files: a
 
 **What happens offline.** If the shared files cannot be downloaded (no connection, a blocked network, or a file that fails the fingerprint check), the page switches to its built-in copy and keeps working fully. A pinned page's copy is the same release. A living page's copy is the release it was made with, so offline it may be older than what it shows online.
 
-**The footer badge.** The last line of every page reads, for example, `interactive-html-doc 1.5.0 · pinned · online`. It names the release, the mode, and whether the files came from the internet (`online`) or from the page's built-in copy (`offline copy`).
+**The footer badge.** The last line of every page reads, for example, `interactive-html-doc 1.5.1 · pinned · online`. It names the release, the mode, and whether the files came from the internet (`online`) or from the page's built-in copy (`offline copy`).
 
 **Why shared documents should be pinned.** A living page changes whenever a new release comes out, so two readers a month apart may see different things, and its files are not checked. A pinned page looks and behaves the same for every reader, every time, and refuses a file that has been tampered with.
 
